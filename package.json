@@ -1,0 +1,54 @@
+{
+  "name": "mova",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Мова — приложение для изучения белорусского языка: тарашкевица в упрощённом написании",
+  "license": "CC-BY-SA-4.0",
+  "type": "module",
+  "scripts": {
+    "import:dict": "tsx src/pipeline/import-dictionary.ts",
+    "import:gdb": "node --max-old-space-size=6144 --import tsx src/pipeline/import-gdb.ts",
+    "lint": "tsx src/pipeline/lint-app.ts",
+    "lint:data": "tsx src/pipeline/lint-dictionary.ts",
+    "rules": "tsx src/pipeline/build-rules.ts",
+    "morph:check": "tsx src/pipeline/check-morphology.ts",
+    "lexemes": "node --max-old-space-size=6144 --import tsx src/pipeline/assemble-lexemes.ts",
+    "i18n": "tsx src/pipeline/build-ui-stress.ts",
+    "licenses": "tsx tools/licenses.ts",
+    "course": "tsx src/pipeline/build-course.ts",
+    "dict": "node --max-old-space-size=6144 --import tsx src/pipeline/build-dict.ts",
+    "data": "npm run import:dict && npm run import:gdb && npm run lint:data && npm run rules && npm run morph:check && npm run lexemes && npm run i18n && npm run course && npm run dict && npm run lint",
+    "check": "npm run typecheck && npm run lint && npm test && npm run meta:check",
+    "art": "tsx tools/art.ts",
+    "all": "npm run data && npm run art && npm run check && npm run build",
+    "dev": "vite",
+    "prebuild": "tsx tools/strip-meta.ts",
+    "build": "vite build",
+    "postbuild": "tsx tools/check-build.ts",
+    "preview": "vite preview",
+    "test": "vitest run --dir tests --testTimeout=60000 --hookTimeout=60000",
+    "typecheck": "tsc --noEmit",
+    "meta": "tsx tools/strip-meta.ts",
+    "meta:check": "tsx tools/strip-meta.ts --check"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource-variable/noto-sans": "^5.3.0",
+    "idb": "^8.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
