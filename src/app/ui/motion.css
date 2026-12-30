@@ -1,0 +1,179 @@
+/* «Больше красоты и движения» (после проверки разделов 1–9):
+   живой фон, переливающийся баннер с искорками, блик на главной кнопке, узлы дорожки появляются
+   по очереди и «блестят», полосатый прогресс разделов, объёмная смена заданий, свечение выбранного
+   варианта и правильного ответа, «прорисовка» галочки, огонёк серии, лучи за звёздами в итогах.
+   Всё отключается системной настройкой «уменьшить движение» (см. polish.css). */
+
+/* ---------- живой фон: два мягких цветных облака медленно плывут ---------- */
+@keyframes driftA { 0%, 100% { transform: translate(-6%, -4%) scale(1); } 50% { transform: translate(7%, 5%) scale(1.12); } }
+@keyframes driftB { 0%, 100% { transform: translate(5%, 3%) scale(1.05); } 50% { transform: translate(-6%, -6%) scale(0.94); } }
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.6;
+}
+body::before {
+  width: 48vmax; height: 48vmax; left: -14vmax; top: -16vmax;
+  background: radial-gradient(circle, color-mix(in srgb, var(--brand) 20%, transparent), transparent 65%);
+  animation: driftA 28s ease-in-out infinite;
+}
+body::after {
+  width: 42vmax; height: 42vmax; right: -14vmax; bottom: -14vmax;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 20%, transparent), transparent 65%);
+  animation: driftB 34s ease-in-out infinite;
+}
+
+/* ---------- баннер главной: перелив и искорки ---------- */
+@keyframes hueFlow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.hero-banner {
+  background: linear-gradient(120deg, var(--lv-A), #d93445 35%, var(--lv-A2) 70%, var(--lv-A));
+  background-size: 220% 220%;
+  animation: hueFlow 14s ease-in-out infinite;
+}
+/* баннер на главной ещё и «поднимается» при открытии экрана — обе анимации вместе */
+.page > .stack > .hero-banner { animation: riseIn 0.5s var(--ease-out) both, hueFlow 14s ease-in-out 0.5s infinite; }
+@keyframes twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.6) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(45deg); } }
+.sparkles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+/* надписи и кнопки — над блёстками, чтобы звёздочка не закрывала букву */
+.sparkles ~ * { position: relative; z-index: 1; }
+.sparkles i {
+  position: absolute; width: var(--s, 6px); height: var(--s, 6px);
+  background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 4px rgb(255 255 255 / 0.9));
+  animation: twinkle var(--t, 3s) ease-in-out var(--d, 0s) infinite;
+}
+
+/* ---------- блик на главных кнопках ---------- */
+@keyframes btnShine { 0%, 72% { transform: translateX(-140%) skewX(-20deg); } 100% { transform: translateX(380%) skewX(-20deg); } }
+.hero-cta, .btn-primary { position: relative; overflow: hidden; isolation: isolate; }
+.hero-cta::after, .btn-primary:not(:disabled)::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 28%; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent);
+  animation: btnShine 4.2s ease-in-out infinite;
+}
+.btn:active:not(:disabled) { filter: brightness(0.97); }
+
+/* ---------- дорожка курса ---------- */
+@keyframes nodeIn { 0% { opacity: 0; transform: translateY(16px) scale(0.7); } 100% { opacity: 1; transform: none; } }
+.section-block .node-btn { animation: nodeIn 0.6s var(--ease-spring) both; }
+.section-block .node:nth-of-type(2) .node-btn { animation-delay: 0.06s; }
+.section-block .node:nth-of-type(3) .node-btn { animation-delay: 0.12s; }
+.section-block .node:nth-of-type(4) .node-btn { animation-delay: 0.18s; }
+.section-block .node:nth-of-type(5) .node-btn { animation-delay: 0.24s; }
+.section-block .node:nth-of-type(6) .node-btn { animation-delay: 0.3s; }
+.section-block .node:nth-of-type(n + 7) .node-btn { animation-delay: 0.36s; }
+.node-btn.current { animation: nodeIn 0.6s var(--ease-spring) both, pulseRing 1.8s ease-out 0.6s infinite; }
+/* пройденные — золотой блик время от времени */
+@keyframes nodeShine { 0%, 78% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
+.node-btn { position: relative; overflow: hidden; }
+.node-btn.done::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.65) 50%, transparent 65%);
+  animation: nodeShine 5.5s ease-in-out infinite;
+}
+/* баннер раздела: блик при наведении, полосатый прогресс */
+.section-banner::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.2) 50%, transparent 70%);
+  transform: translateX(-100%); transition: transform 0.9s var(--ease-out);
+}
+.section-block:hover .section-banner::before { transform: translateX(100%); }
+@keyframes stripes { to { background-position: 28px 0; } }
+.section-banner .sb-bar > i {
+  background: repeating-linear-gradient(45deg, #fff 0 9px, rgb(255 255 255 / 0.78) 9px 18px);
+  background-size: 28px 28px; animation: stripes 1.4s linear infinite;
+}
+/* контрольная — мягкое золотое сияние */
+@keyframes goldGlow { 0%, 100% { box-shadow: 0 7px 0 var(--gold-2), 0 0 0 0 rgb(242 183 5 / 0.45); } 50% { box-shadow: 0 7px 0 var(--gold-2), 0 0 26px 6px rgb(242 183 5 / 0.35); } }
+.node-btn.test:not(.done) { animation: nodeIn 0.6s var(--ease-spring) both, goldGlow 2.4s ease-in-out 0.6s infinite; }
+
+/* цель дня: выполнена — кольцо светится */
+@keyframes ringGlow { 0%, 100% { filter: drop-shadow(0 0 0 rgb(242 183 5 / 0)); } 50% { filter: drop-shadow(0 0 10px rgb(242 183 5 / 0.7)); } }
+.ring.full { animation: ringGlow 2.2s ease-in-out infinite; }
+
+/* ---------- урок ---------- */
+@keyframes taskIn3d { from { opacity: 0; transform: perspective(900px) translateX(30px) rotateY(-9deg); } to { opacity: 1; transform: none; } }
+.task-anim { animation: taskIn3d 0.45s var(--ease-out) both; }
+@keyframes selPop { 0% { transform: scale(0.96); } 100% { transform: translateY(-1px) scale(1); } }
+.opt.sel {
+  border-color: color-mix(in srgb, var(--brand) 60%, var(--line));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent), 0 6px 14px rgb(0 0 0 / 0.07);
+  animation: selPop 0.28s var(--ease-spring);
+}
+/* правильный вариант — разбегающееся зелёное кольцо */
+@keyframes okRing { 0% { opacity: 0.9; transform: scale(0.96); } 100% { opacity: 0; transform: scale(1.14); } }
+.opt { position: relative; }
+.opt.ok::after {
+  content: ''; position: absolute; inset: -4px; border-radius: inherit; border: 3px solid var(--ok);
+  pointer-events: none; opacity: 0; animation: okRing 0.7s ease-out;
+}
+.opt.ok { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
+.opt.bad { box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 22%, transparent); }
+/* прогресс урока светится на конце */
+.progress > div { box-shadow: 0 0 12px color-mix(in srgb, var(--ok) 45%, transparent); }
+/* нижняя панель: содержимое поднимается следом, галочка «прорисовывается» */
+.sheet-head { animation: riseIn 0.4s var(--ease-out) 0.08s both; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+/* прячем галочку перед прорисовкой только если анимации разрешены — иначе она бы не появилась вовсе */
+:root:not([data-still]) .sheet.ok .sheet-icon svg path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw 0.45s ease-out 0.2s forwards; }
+@keyframes iconSpin { from { transform: rotate(-90deg) scale(0.6); } to { transform: none; } }
+.sheet.bad .sheet-icon svg { animation: iconSpin 0.45s var(--ease-spring) both; }
+/* серия правильных ответов — огонёк и свечение */
+@keyframes comboGlow { 0%, 100% { box-shadow: 0 0 0 0 rgb(242 183 5 / 0.5); } 50% { box-shadow: 0 0 18px 3px rgb(242 183 5 / 0.45); } }
+.combo { animation: popIn 0.45s var(--ease-spring) both, comboGlow 1.8s ease-in-out 0.45s infinite; }
+.combo svg { animation: flicker 0.9s ease-in-out infinite; }
+/* плитки «собери фразу» */
+.build-bank .tile:active:not(:disabled) { transform: scale(0.94); }
+
+/* ---------- итоги: лучи за звёздами ---------- */
+@keyframes spin { to { transform: rotate(360deg); } }
+.result-stars { position: relative; isolation: isolate; padding: 18px 0; }
+.result-stars::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 280px; height: 280px; margin: -140px 0 0 -140px; z-index: -1;
+  border-radius: 50%; opacity: 0.55; pointer-events: none;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--gold) 40%, transparent) 0 9deg, transparent 9deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 68%);
+  mask: radial-gradient(circle, #000 18%, transparent 68%);
+  animation: spin 24s linear infinite;
+}
+.stat-card { transition: transform 0.25s var(--ease-out); }
+.stat-card:hover { transform: translateY(-3px); }
+
+/* ---------- навигация: значок активного раздела подпрыгивает ---------- */
+.navbtn { position: relative; }
+.navbtn:active { transform: scale(0.95); }
+
+/* формы конфетти */
+.confetti i { width: calc(9px * var(--k, 1)); height: calc(14px * var(--k, 1)); }
+.confetti i.cf-round { border-radius: 50%; height: calc(9px * var(--k, 1)); }
+.confetti i.cf-ribbon { width: calc(5px * var(--k, 1)); height: calc(22px * var(--k, 1)); border-radius: 3px; }
+.confetti i.cf-star { width: calc(14px * var(--k, 1)); height: calc(14px * var(--k, 1)); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+
+/* ---------- смена раздела и темы (ui/transition.ts) ---------- */
+/* имя даётся только на время перехода: иначе main стал бы отдельным слоем и окна ушли бы под меню */
+:root[data-vt] main { view-transition-name: page; }
+@keyframes pageOut { to { opacity: 0; transform: translateY(-8px); } }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(page) { animation: pageOut 0.18s ease both; }
+/* новый раздел появляется своими анимациями (pageIn, riseIn) */
+::view-transition-new(page) { animation: none; mix-blend-mode: normal; }
+::view-transition-group(page) { animation: none; }
+@keyframes themeReveal { from { clip-path: circle(0 at var(--rx) var(--ry)); } to { clip-path: circle(var(--rr) at var(--rx) var(--ry)); } }
+:root[data-reveal]::view-transition-new(root) { animation: themeReveal 0.65s cubic-bezier(0.4, 0, 0.2, 1) both; }
+
+/* солнце и луна на кнопке темы сменяются с поворотом */
+@keyframes themeSpin { from { opacity: 0; transform: rotate(-90deg) scale(0.4); } to { opacity: 1; transform: none; } }
+.theme-i { width: 24px; height: 24px; display: inline-flex; animation: themeSpin 0.5s var(--ease-spring) both; }
+
+/* новое слово: сначала слово, потом перевод */
+@keyframes wordPop { 0% { opacity: 0; transform: scale(0.82) translateY(8px); } 60% { opacity: 1; transform: scale(1.04); } 100% { opacity: 1; transform: none; } }
+.intro .task-word { animation: wordPop 0.55s var(--ease-out) both; }
+.intro .tr.big, .intro .note { animation: riseIn 0.45s var(--ease-out) 0.18s both; }
+
+/* без анимаций блик не должен застыть полосой посреди кнопки */
+:root[data-still] :is(.hero-cta, .btn-primary, .btn.auto, .node-btn.done)::after { display: none; }

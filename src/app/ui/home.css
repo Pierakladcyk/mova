@@ -1,0 +1,135 @@
+/* Главная: живая картинка, слово дня, разделы курса, которые раскрываются; карточка про анимации. Экран настроек. */
+
+/* ---------- живая картинка ---------- */
+.scene-banner {
+  position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  min-height: 340px; padding: 14px 14px 39px; color: var(--ink); background: #a9cde8;
+  --muted: inherit;
+}
+.scene-banner::before { display: none; }
+.page > .stack > .scene-banner { animation: riseIn 0.5s var(--ease-out) both; }
+.scene { position: absolute; inset: 0 0 32px; width: 100%; height: calc(100% - 32px); z-index: -1; }
+/* надписи — на «матовом стекле»: читаются при любом небе, а картинка остаётся яркой */
+.scene-text {
+  align-self: flex-start; max-width: min(100%, 440px); padding: 12px 16px 14px; border-radius: 18px;
+  background: color-mix(in srgb, var(--surface) 84%, transparent); backdrop-filter: blur(12px) saturate(1.5);
+  box-shadow: 0 8px 26px rgb(8 22 40 / 0.2);
+}
+.scene-text h1, .scene-text .hero-sub { color: var(--ink); }
+.scene-text .hero-sub a { color: inherit; }
+.scene-banner .scene-text .chip { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); border-color: transparent; }
+.scene-ground { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.scene-ground .busel::before { display: none; }
+.scene-ground .hero-cta {
+  margin: 0 2px 16px; padding: 13px min(26px, 5vw); font-size: min(1.08rem, 5.6vw); white-space: nowrap; background: var(--btn); color: #fff;
+  box-shadow: 0 4px 0 var(--btn-edge), 0 12px 26px rgb(8 22 40 / 0.32);
+}
+.scene-ground .hero-cta:hover { filter: brightness(1.06); }
+.scene-ground .hero-cta:active { box-shadow: 0 1px 0 var(--btn-edge); }
+@media (max-width: 480px) {
+  .scene-banner { min-height: 372px; padding: 10px 10px 37px; }
+  .scene-text { align-self: stretch; padding: 10px 14px 12px; }
+}
+/* знакомство: только картинка с птицей */
+.onboard-scene { min-height: 200px; justify-content: flex-end; padding: 0; margin: 0; }
+.onboard-scene .scene { inset: 0; height: 100%; }
+.onboard-scene .scene-ground { padding: 0 18px 8px; }
+.onboard-head { text-align: center; }
+
+/* ---------- на устройстве анимации выключены ---------- */
+.motion-card { display: flex; align-items: center; gap: 16px; }
+.motion-card h2 { margin: 0 0 4px; }
+.motion-card p { margin: 0 0 12px; font-size: 0.95rem; }
+
+/* ---------- слово дня ---------- */
+.day-word { display: grid; gap: 12px; }
+.dw-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.day-word h2 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.dw-icon { width: 22px; height: 22px; display: inline-flex; color: var(--gold); }
+.dw-card { display: block; width: 100%; padding: 0; border: 0; border-radius: 18px; background: none; cursor: pointer; perspective: 900px; }
+.dw-in { display: grid; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(0.3, 1.35, 0.5, 1); }
+.day-word.open .dw-in { transform: rotateX(180deg); }
+.dw-face {
+  grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 118px; padding: 16px;
+  border-radius: 18px; backface-visibility: hidden; overflow-wrap: anywhere;
+  background:
+    radial-gradient(120% 140% at 12% 0, color-mix(in srgb, var(--gold) 24%, transparent), transparent 60%),
+    color-mix(in srgb, var(--brand) 7%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--brand) 20%, var(--line));
+}
+.dw-back { transform: rotateX(180deg); background: color-mix(in srgb, var(--gold) 16%, var(--surface)); }
+.day-word .dw-word, .day-word .dw-ru { font-size: clamp(1.6rem, 6vw, 2.2rem); font-weight: 800; line-height: 1.2; }
+.day-word .dw-ru { font-size: clamp(1.3rem, 5vw, 1.8rem); text-align: center; }
+.dw-hint { font-size: 0.9rem; color: var(--muted); }
+.dw-card:hover .dw-face { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); }
+
+/* ---------- разделы курса ---------- */
+.section-block { gap: 0; }
+.section-banner { margin: 0; border: 0; font: inherit; cursor: pointer; transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out); }
+.section-banner:hover { transform: translateY(-2px); }
+.section-banner:active { transform: translateY(1px); }
+.section-banner .sb-n svg { width: 24px; height: 24px; }
+.section-banner .sb-bar { display: block; }
+.section-banner .sb-bar > i { display: block; height: 100%; border-radius: 99px; transition: width 0.8s var(--ease-out); }
+.sb-arrow { width: 26px; height: 26px; flex: none; display: inline-flex; transition: transform 0.35s var(--ease-spring); }
+.section-block.open .sb-arrow { transform: rotate(180deg); }
+.section-banner.passed { padding: 12px 16px 27px; }
+.section-banner.passed .sb-n { background: var(--gold); color: #3b2a00; }
+/* до этого раздела ещё не дошли — спокойная карточка */
+.section-banner.ahead { padding: 11px 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.section-banner.ahead::after { display: none; }
+.section-banner.ahead .sb-n { background: color-mix(in srgb, var(--c1) 15%, var(--surface)); color: var(--ink); }
+.section-banner.ahead .sb-t small, .section-banner.ahead .sb-arrow { color: var(--muted); }
+.section-banner.ahead .sb-t b { font-size: 1.05rem; }
+.collapse { width: 100%; }
+.sec-nodes { display: flex; flex-direction: column; align-items: center; gap: 26px; padding: 44px 0 20px; }
+.sec-nodes > .skip-section { margin: -26px 0 14px; }
+/* на узком экране дорожка уроков виляет меньше: самые длинные названия (200 точек) не упираются в край */
+@media (max-width: 410px) { .sec-nodes { --sway: 0.82; } }
+@media (max-width: 365px) { .sec-nodes { --sway: 0.64; } }
+@media (max-width: 340px) { .sec-nodes { --sway: 0.5; } }
+
+/* подсказка «Продолжить» не ложится на название урока над ней */
+.node:has(> .node-tip) { margin-top: 26px; }
+
+/* «к моему уроку» — когда он ушёл с экрана */
+@keyframes toNowIn { from { opacity: 0; transform: translate(-50%, 24px) scale(0.9); } to { opacity: 1; transform: translate(-50%, 0); } }
+.page > .stack > .to-now {
+  position: fixed; z-index: 25; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 0);
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px 0 14px; border: 2px solid rgb(255 255 255 / 0.9); border-radius: 99px;
+  background: var(--btn); color: #fff; font-weight: 750; white-space: nowrap; cursor: pointer;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.32); animation: toNowIn 0.4s var(--ease-spring) both;
+}
+.to-now svg { width: 22px; height: 22px; }
+.to-now.up svg { transform: rotate(180deg); }
+@media (min-width: 900px) { .page > .stack > .to-now { bottom: 26px; left: calc(50% + 122px); } }
+
+/* ---------- настройки ---------- */
+.set-group h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 1.12rem; }
+.set-icon { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--brand) 12%, var(--surface)); color: var(--brand-text); }
+.set-icon svg { width: 21px; height: 21px; }
+.setting-col:last-child { border-bottom: 0; }
+.set-hint { color: var(--muted); font-size: 0.85rem; }
+.set-actions { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
+.set-danger { color: var(--bad); }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatch { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 5px 16px 5px 7px; border: 2px solid var(--line); border-radius: 99px; background: var(--surface); cursor: pointer; transition: border-color 0.2s, transform 0.15s var(--ease-out); }
+.swatch:active { transform: scale(0.97); }
+.swatch i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; }
+.swatch i svg { width: 17px; height: 17px; opacity: 0; transform: scale(0.2) rotate(-30deg); transition: opacity 0.2s, transform 0.35s var(--ease-spring); }
+.swatch[aria-pressed='true'] { border-color: var(--c); font-weight: 700; }
+.swatch[aria-pressed='true'] svg { opacity: 1; transform: none; }
+.swatch.red { --c: #c3192d; }
+.swatch.blue { --c: #1d5fb3; }
+.swatch.plum { --c: #8a3a9e; }
+
+/* ---------- справочник: группы ---------- */
+.rule-group { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out); }
+.rule-group:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+.rg-sign { flex: none; min-width: 58px; height: 46px; padding: 0 8px; border-radius: 13px; display: grid; place-items: center; background: color-mix(in srgb, var(--brand) 11%, var(--surface)); color: var(--brand-text); font-weight: 800; }
+.rg-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rg-t small { color: var(--muted); }
+@media (max-width: 480px) { .rg-t b { font-size: min(1rem, 5.6vw); } }
+.search-box { position: relative; }
+.search-box > svg { position: absolute; left: 14px; top: 50%; width: 20px; height: 20px; margin-top: -10px; color: var(--muted); pointer-events: none; }
+.search-box > .field { padding-left: 42px; width: 100%; }

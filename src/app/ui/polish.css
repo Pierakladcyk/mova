@@ -1,0 +1,324 @@
+/* Оформление и анимации: цвета уровней, вышиванка на баннерах, живой бусел,
+   появление экранов, «пружинные» кнопки, нижняя панель ответа, конфетти.
+   Все анимации отключает признак data-still: настройка «Анимации» или «меньше движения» на устройстве. */
+:root {
+  --lv-A: #c3192d; --lv-A2: #8e0f1f;
+  --lv-B: #1f5aa6; --lv-B2: #123a70;
+  --lv-C: #2c7a4b; --lv-C2: #1a5232;
+  --gold: #f2b705; --gold-2: #c98f00;
+  --radius: 20px;
+  --shadow: 0 1px 2px rgb(30 27 24 / 0.05), 0 8px 24px rgb(30 27 24 / 0.07);
+  --shadow-lift: 0 2px 4px rgb(30 27 24 / 0.06), 0 14px 34px rgb(30 27 24 / 0.12);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
+    --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.35), 0 16px 36px rgb(0 0 0 / 0.4);
+  }
+}
+:root[data-theme='dark'] {
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
+  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.35), 0 16px 36px rgb(0 0 0 / 0.4);
+}
+
+body {
+  background:
+    radial-gradient(900px 480px at -10% -8%, color-mix(in srgb, var(--brand) 9%, transparent), transparent 60%),
+    radial-gradient(700px 420px at 110% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+h1 { font-weight: 800; letter-spacing: -0.015em; }
+h2, h3 { font-weight: 750; letter-spacing: -0.01em; }
+
+/* ---------- ключевые кадры ---------- */
+@keyframes pageIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes popIn { 0% { opacity: 0; transform: scale(0.6); } 70% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes okLift { 0% { transform: none; } 38% { transform: translateY(-4px) scale(1.025); } 70% { transform: translateY(1px) scale(0.997); } 100% { transform: none; } }
+@keyframes popWide { 0% { opacity: 0; transform: translateY(10px) scale(0.96); } 65% { opacity: 1; transform: translateY(-1px) scale(1.015); } 100% { opacity: 1; transform: none; } }
+@keyframes shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-7px); } 40%, 60% { transform: translateX(7px); } }
+@keyframes pulseRing { 0% { box-shadow: 0 7px 0 var(--c2, var(--brand-strong)), 0 0 0 0 color-mix(in srgb, var(--c1, var(--brand)) 55%, transparent); } 100% { box-shadow: 0 7px 0 var(--c2, var(--brand-strong)), 0 0 0 22px transparent; } }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes tipFloat { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -5px); } }
+@keyframes shine { from { transform: translateX(-120%); } to { transform: translateX(260%); } }
+@keyframes flicker { 0%, 100% { transform: scale(1) rotate(-3deg); } 50% { transform: scale(1.15) rotate(3deg); } }
+@keyframes beat { 0% { transform: scale(1); } 30% { transform: scale(1.35); } 60% { transform: scale(0.9); } 100% { transform: scale(1); } }
+@keyframes slideUp { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes taskIn { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes fall { 0% { transform: translate3d(0, -10vh, 0) rotate(0); opacity: 1; } 100% { transform: translate3d(var(--dx), 105vh, 0) rotate(var(--rot)); opacity: 0.85; } }
+@keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes hop { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+
+/* ---------- появление экранов ---------- */
+.page { animation: pageIn 0.4s var(--ease-out) both; }
+.page > .stack > *, .page > .stack > .grid2 > * { animation: riseIn 0.5s var(--ease-out) both; }
+.page > .stack > *:nth-child(2) { animation-delay: 0.05s; }
+.page > .stack > *:nth-child(3) { animation-delay: 0.1s; }
+.page > .stack > *:nth-child(4) { animation-delay: 0.15s; }
+.page > .stack > *:nth-child(5) { animation-delay: 0.2s; }
+.page > .stack > *:nth-child(n + 6) { animation-delay: 0.25s; }
+
+/* ---------- карточки, кнопки, прогресс ---------- */
+.card { border-radius: var(--radius); transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out); }
+a.card:hover, .card.hoverable:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+.btn { transition: transform 0.12s var(--ease-out), box-shadow 0.12s ease, filter 0.2s ease, background 0.2s ease; }
+.btn-primary {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--btn) 88%, white), var(--btn));
+  box-shadow: 0 4px 0 var(--btn-edge), 0 8px 18px color-mix(in srgb, var(--btn) 26%, transparent);
+}
+.btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
+.btn-primary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--btn-edge); }
+.btn-secondary { box-shadow: 0 3px 0 var(--line); }
+.btn-secondary:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.btn-ok { background: linear-gradient(180deg, color-mix(in srgb, var(--ok) 85%, white), var(--ok)); color: var(--ok-ink); box-shadow: 0 4px 0 color-mix(in srgb, var(--ok) 65%, black); }
+.btn-bad { background: linear-gradient(180deg, color-mix(in srgb, var(--bad) 85%, white), var(--bad)); color: var(--bad-ink); box-shadow: 0 4px 0 color-mix(in srgb, var(--bad) 65%, black); }
+.btn-ok:active, .btn-bad:active { transform: translateY(3px); box-shadow: none; }
+.report-btn { color: var(--muted); font-weight: 600; min-height: 34px; }
+.progress > div {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ok) 75%, white), var(--ok));
+  transition: width 0.5s var(--ease-out); position: relative; overflow: hidden;
+}
+.progress > div::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent); animation: shine 2.6s ease-in-out infinite;
+}
+.chip { font-weight: 600; }
+
+/* ---------- навигация ---------- */
+.bottomnav { background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 -6px 24px rgb(0 0 0 / 0.08); }
+.navbtn { transition: color 0.2s ease, background 0.25s var(--ease-out); }
+.navbtn[aria-current='page'] svg { animation: popIn 0.45s var(--ease-spring) both; }
+.sidenav .navbtn:hover { color: var(--ink); }
+.sidenav .navbtn::before, .bottomnav .navbtn::before {
+  content: ''; position: absolute; border-radius: 4px; background: linear-gradient(var(--brand), var(--brand-strong));
+  opacity: 0; transition: opacity 0.2s ease, transform 0.3s var(--ease-out);
+}
+.sidenav .navbtn::before { left: 0; top: 22%; bottom: 22%; width: 4px; transform: scaleY(0.3); }
+.bottomnav .navbtn::before { top: -6px; left: 50%; width: 28px; height: 3px; margin-left: -14px; border-radius: 0 0 4px 4px; transform: scaleX(0.3); }
+.sidenav .navbtn:not([aria-current='page']):hover::before { opacity: 0.35; transform: scaleY(0.6); }
+.sidenav .navbtn[aria-current='page']::before, .bottomnav .navbtn[aria-current='page']::before {
+  opacity: 1; transform: none; box-shadow: 0 0 10px color-mix(in srgb, var(--brand) 45%, transparent);
+}
+
+/* ---------- живой бусел (рисует и двигает core/stork, холст — ui/Busel.tsx) ---------- */
+.busel { position: relative; display: block; flex: none; touch-action: manipulation; }
+/* холст шире птицы: на узком экране его прозрачный край не должен сдвигать страницу вбок */
+#root { overflow-x: clip; }
+.busel-bird { position: absolute; display: block; pointer-events: none; user-select: none; filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.16)); }
+/* тень на земле под лапами — остаётся на месте, когда птица подпрыгивает */
+.busel-shadow {
+  position: absolute; left: 27%; width: 42%; bottom: -1.5%; height: 6%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.26), transparent); transform-origin: center;
+}
+/* «мысли» — три пузырька над головой, всплывают по очереди */
+.busel-thought { position: absolute; left: 70%; top: -11%; width: 32%; height: 19%; pointer-events: none; }
+.busel-thought i {
+  position: absolute; border-radius: 50%; background: var(--surface, #fff); border: 1.5px solid color-mix(in srgb, var(--muted) 70%, transparent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); animation: thoughtUp 3s ease-in-out infinite backwards;
+}
+.busel-thought i:nth-child(1) { left: 0; bottom: 0; width: 14%; aspect-ratio: 1; }
+.busel-thought i:nth-child(2) { left: 22%; bottom: 30%; width: 22%; aspect-ratio: 1; animation-delay: 0.35s; }
+.busel-thought i:nth-child(3) { left: 52%; bottom: 62%; width: 32%; aspect-ratio: 1; animation-delay: 0.7s; }
+@keyframes thoughtUp { 0% { opacity: 0; transform: translateY(6px) scale(0.6); } 25%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-4px) scale(1.05); } }
+/* искры праздника — четырёхлучевые звёздочки вокруг птицы */
+.busel-sparks { position: absolute; inset: -8% -10%; pointer-events: none; }
+.busel-sparks i {
+  position: absolute; width: 11%; aspect-ratio: 1; background: var(--gold, #f2b705);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); animation: twinkle 1.4s ease-in-out infinite;
+}
+.busel-sparks i:nth-child(1) { left: 4%; top: 18%; }
+.busel-sparks i:nth-child(2) { left: 80%; top: 4%; width: 8%; animation-delay: 0.3s; }
+.busel-sparks i:nth-child(3) { left: 88%; top: 52%; width: 9%; animation-delay: 0.6s; }
+.busel-sparks i:nth-child(4) { left: 10%; top: 62%; width: 7%; animation-delay: 0.9s; background: #fff; }
+.busel-sparks i:nth-child(5) { left: 46%; top: -2%; width: 7%; animation-delay: 1.1s; background: #fff; }
+
+/* ---------- главная ---------- */
+.hero-banner {
+  position: relative; overflow: hidden; color: #fff; border: 0; padding: 18px 18px 50px;
+  background: linear-gradient(135deg, var(--lv-A), var(--lv-A2));
+  --muted: rgb(255 255 255 / 0.85);
+}
+.hero-banner::before {
+  content: ''; position: absolute; right: -60px; top: -70px; width: 240px; height: 240px; border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.2), transparent 70%);
+}
+/* край рушника: ромбы с рожками на льне (главная) и белая цепочка (разделы) — tools/ornament.ts */
+.hero-banner::after, .section-banner::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
+.hero-banner::after {
+  height: 33px; background: url(./ornament/hero.svg) repeat-x left center / auto 100%;
+  box-shadow: 0 -2px 6px rgb(0 0 0 / 0.12);
+}
+.section-banner::after { height: 15px; bottom: 6px; background: url(./ornament/band-white.svg) repeat-x left center / auto 100%; opacity: 0.85; }
+.hero-banner h1 { color: #fff; margin-bottom: 6px; }
+.hero-banner .chip { background: rgb(0 0 0 / 0.24); color: #fff; }
+.hero-banner .busel-bird { filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.7)) drop-shadow(0 6px 10px rgb(0 0 0 / 0.28)); }
+.hero-banner .busel-shadow { background: radial-gradient(closest-side, rgb(0 0 0 / 0.32), transparent); }
+/* мягкий свет за птицей: на красном баннере иначе теряются красные клюв и лапы */
+.hero-banner .busel::before { content: ''; position: absolute; inset: -6% -14% -8%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 241 214 / 0.66), rgb(255 236 200 / 0.3) 58%, transparent); }
+.hero-sub { color: #fff; font-size: 0.95rem; margin: 0 0 10px; }
+.flame { display: inline-flex; width: 18px; height: 18px; color: var(--gold); animation: flicker 1.4s ease-in-out infinite; }
+
+.goal { display: flex; align-items: center; gap: 16px; }
+.ring { position: relative; width: 88px; height: 88px; flex: none; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 10; stroke-linecap: round; }
+.ring .bg { stroke: var(--surface-2); }
+.ring .fg { stroke: var(--ok); transition: stroke-dashoffset 1.2s var(--ease-out); }
+.ring.full .fg { stroke: var(--gold); }
+.ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.05rem; }
+
+.plan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.plan-tile {
+  display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 16px; text-decoration: none; color: var(--ink);
+  background: color-mix(in srgb, var(--c) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out); min-width: 0;
+}
+.plan-tile:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+.plan-tile .pi { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--c); color: #fff; }
+.plan-tile .pi svg { width: 20px; height: 20px; }
+.plan-tile b { font-size: 1.4rem; line-height: 1.1; }
+.plan-tile .plan-new { font-size: 0.92rem; font-weight: 750; line-height: 1.25; }
+.plan-tile .lbl { font-size: 0.8rem; color: var(--muted); }
+
+.level-title { font-size: 0.95rem; }
+.section-banner {
+  position: relative; overflow: hidden; width: 100%; border-radius: 20px; padding: 16px 18px 30px; color: #fff;
+  background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 10px 26px color-mix(in srgb, var(--c1) 30%, transparent);
+  display: flex; align-items: center; gap: 14px; text-align: left;
+}
+.section-banner .sb-n { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: rgb(255 255 255 / 0.18); font-weight: 800; font-size: 1.2rem; flex: none; }
+.section-banner .sb-t { flex: 1; min-width: 0; }
+.section-banner .sb-t b { display: block; font-size: 1.15rem; }
+.section-banner .sb-t small { color: #fff; }
+.section-banner .sb-bar { height: 8px; border-radius: 99px; background: rgb(255 255 255 / 0.22); margin-top: 8px; overflow: hidden; }
+.node { position: relative; transition: transform 0.25s var(--ease-out); }
+.node:hover:not(.locked) { transform: translateY(-3px); }
+.node-btn {
+  width: 76px; height: 76px; font-size: 1.35rem;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c1, var(--brand)) 65%, white), var(--c1, var(--brand)) 70%);
+  box-shadow: 0 7px 0 var(--c2, var(--brand-strong)), 0 12px 22px color-mix(in srgb, var(--c1, var(--brand)) 28%, transparent);
+  transition: transform 0.12s var(--ease-out), box-shadow 0.12s ease;
+}
+.node:active .node-btn { transform: translateY(5px); box-shadow: 0 2px 0 var(--c2, var(--brand-strong)); }
+.node-btn.done {
+  background: radial-gradient(circle at 35% 30%, #ffe27a, var(--gold) 70%); color: #5a3d00;
+  box-shadow: 0 7px 0 var(--gold-2), 0 12px 22px color-mix(in srgb, var(--gold) 35%, transparent);
+}
+.node-btn.current { outline: none; animation: pulseRing 1.8s ease-out infinite; }
+.node.locked .node-btn { background: var(--surface-2); color: var(--muted); box-shadow: 0 7px 0 var(--line); }
+.node-tip {
+  position: absolute; top: -38px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 4px 12px; border-radius: 10px;
+  background: var(--surface); color: var(--brand-text); font-weight: 800; font-size: 0.85rem; box-shadow: var(--shadow); border: 2px solid var(--line);
+  animation: tipFloat 1.6s ease-in-out infinite; z-index: 2;
+}
+.node-tip::after {
+  content: ''; position: absolute; left: 50%; bottom: -7px; width: 10px; height: 10px; background: var(--surface);
+  border-right: 2px solid var(--line); border-bottom: 2px solid var(--line); transform: translateX(-50%) rotate(45deg);
+}
+.node-busel { position: absolute; left: calc(50% + 50px); top: 0; pointer-events: none; }
+.section-soon { border-style: solid; background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.section-soon .section-n { background: transparent; border: 1px solid var(--line); }
+
+/* ---------- урок ---------- */
+.task-anim { animation: taskIn 0.38s var(--ease-out) both; }
+.card.task { padding: 18px; }
+/* слово появляется от своего левого края: растягиваясь от середины строки, оно выезжало за край карточки */
+.task-word { font-weight: 700; animation: popIn 0.5s var(--ease-spring) both; transform-origin: 0 50%; }
+.study-front .task-word, .sort-now .task-word { transform-origin: 50% 50%; }
+.opt { transition: transform 0.15s var(--ease-out), border-color 0.15s ease, box-shadow 0.15s ease, background 0.2s ease; }
+.opt:hover:not(:disabled) { transform: translateY(-2px); border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); }
+.opt.sel { transform: translateY(-1px); background: color-mix(in srgb, var(--brand) 7%, var(--surface)); }
+/* верный вариант не исчезает и не появляется заново, а мягко подаётся вперёд */
+.opt.ok { animation: okLift 0.5s var(--ease-out); }
+.opt.bad { animation: shake 0.45s ease; }
+.tile { transition: transform 0.15s var(--ease-out), opacity 0.2s ease; }
+.tile:hover:not(:disabled) { transform: translateY(-2px); }
+.build-line .tile { animation: popIn 0.3s var(--ease-spring) both; }
+.sv-btn { transition: transform 0.15s var(--ease-out), border-color 0.15s ease; }
+.sv-btn:hover:not(:disabled) { transform: translateY(-3px); }
+.shake { animation: shake 0.45s ease; }
+.lesson.has-sheet { padding-bottom: 230px; }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  animation: slideUp 0.38s var(--ease-out) both; border-top: 3px solid; box-shadow: 0 -10px 30px rgb(0 0 0 / 0.12);
+}
+.sheet.ok { background: var(--ok-bg); border-color: var(--ok); }
+.sheet.bad { background: var(--bad-bg); border-color: var(--bad); }
+.sheet-in { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+.sheet-head { display: flex; align-items: center; gap: 12px; }
+.sheet-icon { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; animation: popIn 0.5s var(--ease-spring) both; }
+.sheet.ok .sheet-icon { background: var(--ok); color: var(--ok-ink); }
+.sheet.bad .sheet-icon { background: var(--bad); color: var(--bad-ink); }
+.sheet-icon svg { width: 26px; height: 26px; }
+.sheet h3 { margin: 0; font-size: 1.25rem; }
+.sheet.ok h3 { color: var(--ok); }
+.sheet.bad h3 { color: var(--bad); }
+.sheet .row { gap: 4px; }
+.combo {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-weight: 800; color: #5a3d00;
+  background: linear-gradient(90deg, #ffe27a, var(--gold)); animation: popIn 0.45s var(--ease-spring) both;
+}
+.combo-row { display: flex; justify-content: center; min-height: 32px; margin: -6px 0 6px; }
+.hearts.lost svg { animation: beat 0.6s ease; }
+
+/* ---------- итоги урока ---------- */
+.result-stars { display: flex; gap: 8px; justify-content: center; }
+.result-stars span { width: 48px; height: 48px; color: var(--line); display: inline-flex; }
+.result-stars span.on { color: var(--gold); animation: popIn 0.6s var(--ease-spring) both; filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--gold) 50%, transparent)); }
+.result-stars span:nth-child(2).on { animation-delay: 0.2s; }
+.result-stars span:nth-child(3).on { animation-delay: 0.4s; }
+.result-cards { display: flex; gap: 10px; width: 100%; max-width: 520px; }
+.stat-card {
+  flex: 1; min-width: 0; padding: 12px; border-radius: 16px; text-align: center;
+  border: 2px solid color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 10%, var(--surface));
+  animation: riseIn 0.5s var(--ease-out) both;
+}
+.stat-card:nth-child(2) { animation-delay: 0.1s; }
+.stat-card:nth-child(3) { animation-delay: 0.2s; }
+.stat-card b { display: block; font-size: 1.6rem; color: color-mix(in srgb, var(--c) 65%, var(--ink)); }
+.stat-card span { font-size: 0.8rem; color: var(--muted); }
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 40; }
+.confetti i { position: absolute; top: 0; width: 9px; height: 14px; border-radius: 2px; animation: fall var(--t) cubic-bezier(0.3, 0.6, 0.6, 1) var(--d) both; }
+
+/* ---------- повторение, справочник ---------- */
+.fc-bar { transform-origin: bottom; animation: grow 0.7s var(--ease-out) both; }
+.fc-col:nth-child(2) .fc-bar { animation-delay: 0.05s; }
+.fc-col:nth-child(3) .fc-bar { animation-delay: 0.1s; }
+.fc-col:nth-child(4) .fc-bar { animation-delay: 0.15s; }
+.fc-col:nth-child(5) .fc-bar { animation-delay: 0.2s; }
+.fc-col:nth-child(6) .fc-bar { animation-delay: 0.25s; }
+.fc-col:nth-child(7) .fc-bar { animation-delay: 0.3s; }
+.icon-head { display: flex; align-items: center; gap: 10px; }
+.icon-head h2 { margin: 0; }
+.icon-head .ih { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: var(--c, var(--brand)); flex: none; }
+.icon-head .ih svg { width: 22px; height: 22px; }
+.group-card { display: flex; align-items: center; gap: 12px; }
+.group-card .ih { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 16%, var(--surface)); color: color-mix(in srgb, var(--c) 65%, var(--ink)); font-weight: 800; flex: none; }
+
+/* застывшее конфетти и блёстки только мешают: блёстка возле буквы похожа на апостроф */
+:root[data-still] :is(.confetti, .sparkles) { display: none; }
+
+.hero-cta { margin-top: 14px; background: #fff; color: var(--lv-A2); font-weight: 800; box-shadow: 0 4px 0 rgb(0 0 0 / 0.22); position: relative; z-index: 1; }
+.hero-cta:hover { filter: brightness(0.97); }
+.hero-cta:active { transform: translateY(3px); box-shadow: 0 1px 0 rgb(0 0 0 / 0.22); }
+a.btn { text-decoration: none; }
+
+/* подсказка под заданием «выбери форму» в предложении: (ку́бак) */
+.hint-word { margin-top: 6px; font-size: 1.05rem; }
+
+/* контрольная уровня — большой золотой узел в конце уровня */
+.level-test { margin-top: 6px; }
+.node-btn.test { width: 92px; height: 92px; border-radius: 30px; background: var(--gold); color: #3b2a00; box-shadow: 0 7px 0 var(--gold-2); }
+.node-btn.test.done { background: var(--ok); color: var(--ok-ink); }
+
+/* «ужо ведаю гэты раздзел» под баннером; засчитанные тестом уроки — светлее пройденных */
+.skip-section { align-self: center; }
+.node-btn.done.skipped { background: color-mix(in srgb, var(--gold) 22%, var(--surface)); color: var(--gold-2); box-shadow: 0 7px 0 color-mix(in srgb, var(--gold-2) 45%, var(--surface)); }
+.node-btn.done.skipped::after { display: none; }
+.node-skipped { display: block; color: var(--muted); font-weight: 400; font-size: 0.75rem; }
+.dont-know { margin-top: 6px; }
