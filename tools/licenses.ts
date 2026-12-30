@@ -10,41 +10,41 @@ import { ROOT } from '../src/pipeline/paths.ts';
 
 /** Что и зачем лежит в сборке. Проверяет tests/licenses.test.ts. */
 export const BUNDLED: Array<{ name: string; what: string }> = [
-  { name: 'react', what: 'интерфейс' },
-  { name: 'react-dom', what: 'интерфейс' },
-  { name: 'scheduler', what: 'часть react-dom' },
-  { name: 'idb', what: 'хранение прогресса в браузере' },
-  { name: 'workbox-core', what: 'работа без интернета' },
-  { name: 'workbox-precaching', what: 'работа без интернета' },
-  { name: 'workbox-routing', what: 'работа без интернета' },
-  { name: 'workbox-strategies', what: 'работа без интернета' },
-  { name: '@fontsource-variable/noto-sans', what: 'шрифт Noto Sans' },
+  { name: 'react', what: 'экраны і кнопкі' },
+  { name: 'react-dom', what: 'экраны і кнопкі' },
+  { name: 'scheduler', what: 'частка react-dom' },
+  { name: 'idb', what: 'захаванне прагрэсу ў браўзэры' },
+  { name: 'workbox-core', what: 'праца без інтэрнэту' },
+  { name: 'workbox-precaching', what: 'праца без інтэрнэту' },
+  { name: 'workbox-routing', what: 'праца без інтэрнэту' },
+  { name: 'workbox-strategies', what: 'праца без інтэрнэту' },
+  { name: '@fontsource-variable/noto-sans', what: 'шрыфт Noto Sans' },
 ];
 
-const HEAD = `«Мова» — чужие части и их лицензии
+const HEAD = `«Мова» — чужыя часткі і іх ліцэнзіі
 ==================================
 
-Сама «Мова» — код, рисунки, уроки, словарь: лицензия CC BY-SA 4.0,
+Сама «Мова» — код, малюнкі, урокі, слоўнік: ліцэнзія CC BY-SA 4.0,
 https://creativecommons.org/licenses/by-sa/4.0/
-Копировать и менять можно, если указать источник, написать, что изменено, и оставить ту же лицензию.
-Источник: «Мова», ${REPORT_URL}
+Капіяваць і змяняць можна, калі назваць крыніцу, напісаць, што зменена, і пакінуць тую ж ліцэнзію.
+Крыніца: «Мова», ${REPORT_URL}
 
-Источники данных
-----------------
+Крыніцы звестак
+---------------
 GrammarDB — граматычная база беларускай мовы, выпуск RELEASE-202601
   https://github.com/Belarus/GrammarDB
-  Лицензия: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0).
-  Что взято: ударения, грамматические пометы и формы слов.
-  Что изменено: слова сопоставлены со списком слов тарашкевицы и переведены в упрощённое
-  написание (без знака мягкости перед мягкими согласными), данные упакованы для приложения.
+  Ліцэнзія: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0).
+  Што ўзята: націскі, граматычныя пазнакі і формы слоў.
+  Што зменена: словы супастаўленыя са спісам слоў тарашкевіцы і пераведзеныя ў спрошчанае
+  напісанне (бяз знака мяккасці перад мяккімі зычнымі), звесткі ўпакаваныя для дадатку.
 
 Б. Тарашкевіч. Беларуская граматыка для школ. Вільня, 1918.
-  Книга издана в 1918 году, автор погиб в 1938 году: в большинстве стран это общественное достояние.
-  В ней есть два отрывка из стихов Якуба Коласа (1882–1956): в Беларуси они в общественном достоянии
-  с 2007 года, в странах со сроком 70 лет — с 1 января 2027 года.
+  Кніга выдадзеная ў 1918 годзе, аўтар загінуў у 1938 годзе: у большасці краінаў гэта грамадзкі набытак.
+  У ёй ёсць два ўрыўкі з вершаў Якуба Коласа (1882–1956): у Беларусі яны грамадзкі набытак
+  з 2007 году, у краінах з тэрмінам 70 гадоў — з 1 студзеня 2027 году.
 
-Программы и шрифт
------------------
+Праграмы і шрыфт
+----------------
 `;
 
 export function licensesText(): string {
@@ -55,7 +55,7 @@ export function licensesText(): string {
     const dir = resolve(ROOT, 'node_modules', name);
     const pkg = JSON.parse(readFileSync(resolve(dir, 'package.json'), 'utf8')) as { version: string; license: string };
     const text = readFileSync(resolve(dir, 'LICENSE'), 'utf8').replace(/\r\n/g, '\n').trim();
-    list.push(`${name} ${pkg.version} — ${what}; лицензия ${pkg.license}`);
+    list.push(`${name} ${pkg.version} — ${what}; ліцэнзія ${pkg.license}`);
     texts.set(text, [...(texts.get(text) ?? []), name]);
   }
   const bodies = [...texts].map(([text, names]) => `${names.join(', ')}\n${'-'.repeat(names.join(', ').length)}\n${text}`);
